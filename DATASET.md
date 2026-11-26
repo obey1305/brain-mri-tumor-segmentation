@@ -31,3 +31,11 @@ These exported 2D TIFFs do not preserve the full original DICOM/NIfTI spatial me
 ## Verified download, 16 November 2026
 
 24 TIFF files (12 image/mask pairs), 3,226,176 bytes. All image/mask pairs decoded with matching spatial dimensions. Image shape is 256 × 256 × 3; mask values are 0 and 255. Eight slices have foreground annotations and four are negative. All download hashes match the saved manifest.
+
+## Days 34–37 expansion, 26 November 2026
+
+The original 12-pair inspection subset remains available. Added 48 pairs from four more patients, for **60 pairs / five patients** in total. Added source paths are versioned in `subset_files.json`; all 120 TIFF download hashes were verified against the local manifest. Added cases are TCGA_CS_4942_19970222, TCGA_CS_4943_20000902, TCGA_CS_4944_20010208 and TCGA_CS_5393_19990606. Source file selection is fixed and not a random representative patient cohort.
+
+Patient-level split (seed 36): training 3 patients / 36 slices (16 positive), validation 1 patient / 12 slices (4 positive), testing 1 patient / 12 slices (4 positive). `splits.json` is the authoritative assignment manifest. Every one of the 60 pairs was checked for finite preprocessing outputs, expected tensor dimensions and binary resized mask values. Negative slices are retained.
+
+The five-patient comparison figure selects one strongly annotated slice per patient solely for inspection. Looking at reference masks during data inspection is not a test performance evaluation. Do not use the test patient to tune preprocessing thresholds, hyperparameters or model selection in later steps.

@@ -11,11 +11,16 @@ BASE='https://www.kaggle.com/api/v1/datasets/download/mateuszbuda/lgg-mri-segmen
 
 
 def fetch(name):
-    relative=f'kaggle_3m/{CASE}/{name}'
+    case=name.replace('_mask','').rsplit('_',1)[0]
+    relative=f'kaggle_3m/{case}/{name}'
     url=BASE+quote(relative,safe='')
     dest=ROOT/'data/raw'/name
     dest.parent.mkdir(parents=True,exist_ok=True)
-    subprocess.run(['curl','--fail','--silent','--show-error','--location','--retry','2','--max-time','90',url,'--output',str(dest)],check=True)
+    temporary=dest.with_suffix(dest.suffix+'.part')
+    subprocess.run(['curl','--fail','--silent','--show-error','--location','--retry','2','--max-time','90',url,'--output',str(temporary)],check=True)
+    import tifffile
+    tifffile.imread(temporary)  # Reject incomplete or non-image responses before publishing the file.
+    temporary.replace(dest)
     content=dest.read_bytes()
     return dict(file=name,source=url,bytes=len(content),sha256=hashlib.sha256(content).hexdigest())
 

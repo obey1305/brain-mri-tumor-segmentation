@@ -2,7 +2,7 @@
 
 Project 3 · Days 31–45 · Python, PyTorch, MONAI
 
-Objective: develop a research prototype to highlight annotated abnormality regions in brain MRI. This repository currently completes **Days 31–33 only**. No trained segmentation model or interactive application is included yet.
+Objective: develop a research prototype to highlight annotated abnormality regions in brain MRI. This repository currently completes **Days 31–37**. A small randomly initialized baseline is implemented; training and the interactive application are later steps.
 
 ## Day 31 — repository and environment
 
@@ -45,4 +45,26 @@ See [DATASET.md](DATASET.md) for channel order, mask meaning and limitations.
 - Build an interactive application.
 - Record a demonstration and document reproducible use.
 
-One patient's neighboring slices are unsuitable for independent training/validation splits. Download more patients and split by patient before model evaluation. These materials are for learning and research; no diagnostic performance has been established.
+The original one-patient inspection subset was expanded in Days 34–37 to enable patient-level splitting. These materials are for learning and research; no diagnostic performance has been established.
+
+## Days 34–37 — preprocessing, patient splits and baseline
+
+```bash
+python scripts/download_data.py   # original patient
+python scripts/expand_subset.py   # four additional patients
+python scripts/prepare_day34_37.py
+python -m unittest discover -s tests -v
+```
+
+The expanded subset includes 12 slice/mask pairs from each of five patients. It is still a small development example, not the complete dataset. The pinned source paths for the added patients are in `subset_files.json`; the local download manifest records SHA-256 values.
+
+- **Day 34:** visualize five slices, one from each patient, with manual masks. For inspection, the most annotated downloaded slice from each patient is chosen; every downloaded slice remains in the split manifest. Figure: `results/day34_37/five_mri_slices.png`.
+- **Day 35:** normalize each MRI sequence using its own nonzero pixels (z-score), preserve zero background, convert masks to binary float32, resize images with bilinear interpolation and masks with nearest-neighbor interpolation. Default output is 128 × 128. Outputs are channel-first PyTorch tensors, with original modality order preserved. No validation/test cohort statistics are fitted.
+- **Day 36:** seeded patient-level split, approximately 60/20/20 (three training patients, one validation patient, one test patient). `splits.json` records every image/mask path and patient assignment. All slices from a patient stay in one group.
+- **Day 37:** small MONAI 2D U-Net with channels 16/32/64, three input modalities and one output logit channel. `build_model()` creates random weights. Apply sigmoid for probabilities; a threshold and performance evaluation belong to later work.
+
+`mri/pipeline.py` supplies preprocessing, split construction, `MRISliceDataset`, and the baseline architecture. The preparation script loads a real training batch and checks a forward/backward pass. The smoke loss is a software check, not model accuracy. No optimizer training, validation scoring, or test scoring has been performed.
+
+Mask foreground represents manual FLAIR abnormality, not separate tumor subregions. Splitting by patient prevents slice leakage, but one validation and one test patient are insufficient for robust performance estimates. Enlarge the cohort before meaningful evaluation.
+
+Verified current split: training **36 slices / 3 patients**, validation **12 slices / 1 patient**, testing **12 slices / 1 patient**. Baseline size: **47,249 trainable parameters**. All 60 image/mask pairs preprocess successfully; five automated tests pass.
