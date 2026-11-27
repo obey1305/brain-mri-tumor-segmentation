@@ -2,7 +2,7 @@
 
 Project 3 · Days 31–45 · Python, PyTorch, MONAI
 
-Objective: develop a research prototype to highlight annotated abnormality regions in brain MRI. This repository currently completes **Days 31–37**. A small randomly initialized baseline is implemented; training and the interactive application are later steps.
+Objective: develop a research prototype to highlight annotated abnormality regions in brain MRI. This repository currently completes **Days 31–40**. A small baseline has been trained on the development subset; the interactive application is a later step.
 
 ## Day 31 — repository and environment
 
@@ -68,3 +68,35 @@ The expanded subset includes 12 slice/mask pairs from each of five patients. It 
 Mask foreground represents manual FLAIR abnormality, not separate tumor subregions. Splitting by patient prevents slice leakage, but one validation and one test patient are insufficient for robust performance estimates. Enlarge the cohort before meaningful evaluation.
 
 Verified current split: training **36 slices / 3 patients**, validation **12 slices / 1 patient**, testing **12 slices / 1 patient**. Baseline size: **47,249 trainable parameters**. All 60 image/mask pairs preprocess successfully; five automated tests pass.
+
+## Days 38–40 — inference, baseline training and validation metrics
+
+```bash
+python scripts/train_day38_40.py --epochs 40
+python -m unittest discover -s tests -v
+```
+
+The script trains the small U-Net from **random initialization**; this is initial training rather than fine-tuning pretrained weights. It uses only the 36 training slices from three patients, Adam (learning rate 0.001), batch size 4, seed 38, CPU and MONAI DiceCELoss. Inputs and binary reference masks are 128 × 128; sigmoid probabilities are thresholded at 0.5. The checkpoint with greatest mean Dice on the four positive validation slices is selected. No test image is loaded for training, selection, visualization or scoring.
+
+- **Day 38:** five evenly spaced slices in numerical order from the validation patient are inferred and visualized, with manual masks and both untrained/trained predictions.
+- **Day 39:** 40 epochs completed; checkpoint selected at epoch 39. No pretrained fine-tuning is claimed.
+- **Day 40:** Dice and IoU calculated separately for all 12 validation slices, with aggregate and positive-only summaries.
+
+| Validation subset | Mean slice Dice | Mean slice IoU |
+|---|---:|---:|
+| All 12 slices | 0.1944 | 0.1392 |
+| Four positive-reference slices | 0.5832 | 0.4177 |
+
+**The model remains unreliable on empty masks.** All eight negative validation slices contain false-positive predictions and score zero. Positive-only scores must not be presented as overall accuracy. Validation comes from only one patient and is used for checkpoint selection; these are development scores, not independent generalization estimates. Metrics describe resized 2D FLAIR-abnormality masks, not physical tumor volume or individual tumor subregions.
+
+Dice = 2 × intersection / (predicted pixels + reference pixels). IoU = intersection / union. An empty prediction paired with an empty reference scores 1; one empty mask with nonempty counterpart scores 0. Macro averages weight slices equally.
+
+Local outputs under `results/day38_40/` (excluded from Git):
+- `best_baseline.pt`: model state, epoch, seed, input size, threshold and split-file checksum.
+- `five_predictions.png`: comparison for five validation images.
+- `prediction_1.npy` through `prediction_5.npy`: binary predictions shown in the figure.
+- `validation_metrics.csv`: per-slice counts, Dice and IoU.
+- `training_history.csv`: epoch losses and validation metrics.
+- `training_summary.json`: configuration, before/after scores and limitations.
+
+The metric unit tests cover hand-calculated overlap, empty/disjoint masks and invalid input. The existing preprocessing, patient-split, and architecture tests remain passing.
