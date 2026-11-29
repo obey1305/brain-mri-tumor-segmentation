@@ -5,3 +5,5 @@ numpy
 nibabel
 tifffile
 requests
+
+streamlit

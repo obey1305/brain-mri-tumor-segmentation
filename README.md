@@ -2,7 +2,7 @@
 
 Project 3 · Days 31–45 · Python, PyTorch, MONAI
 
-Objective: develop a research prototype to highlight annotated abnormality regions in brain MRI. This repository currently completes **Days 31–40**. A small baseline has been trained on the development subset; the interactive application is a later step.
+Objective: develop a research prototype to highlight annotated abnormality regions in brain MRI. This repository currently completes **Days 31–43**. A small baseline has been trained on the development subset; the interactive application is a later step.
 
 ## Day 31 — repository and environment
 
@@ -100,3 +100,11 @@ Local outputs under `results/day38_40/` (excluded from Git):
 - `training_summary.json`: configuration, before/after scores and limitations.
 
 The metric unit tests cover hand-calculated overlap, empty/disjoint masks and invalid input. The existing preprocessing, patient-split, and architecture tests remain passing.
+
+## Days 41–43 — comparison, errors and interface
+
+Run `python scripts/analyze_day41_42.py` for a 12-slice comparison against the manual validation annotations. Green marks overlap, red false positives, blue missed foreground. Local outputs: `results/day41_42/error_comparison.png`, `error_metrics.csv`, `summary.json`.
+
+The baseline produces 11,434 false-positive pixels and 60 false-negative pixels at 128 × 128 across the validation images. All eight negative slices have false positives. Visual comparison shows scattered background/edge predictions and spurious regions in negative slices. These observations establish failure patterns, not their biological cause. The tiny three-patient training cohort, random initialization and short training are plausible contributors, not proven causal explanations. Further work should assess negative-slice sampling, background handling and independent validation before claiming improvement. The test patient remains unused.
+
+Start the Day 43 interface with `python -m streamlit run app.py`. Upload a single H × W × 3 TIFF containing registered pre-contrast/FLAIR/post-contrast channels, confirm modality order, and click Segment image. The app shows FLAIR and predicted overlay and downloads a binary TIFF mask. The local checkpoint must exist; run the Day 38–40 training script after cloning. Inputs are limited to 16 MiB and 2048 × 2048; volumes, arbitrary screenshots and photographic RGB are unsupported. Shape checks cannot verify channel semantics, hence the confirmation. Predictions remain at 128 × 128 and are not clinically validated.
