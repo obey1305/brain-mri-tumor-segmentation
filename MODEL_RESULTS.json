@@ -1,0 +1,20 @@
+{
+  "validation": {
+    "mean_slice_dice": 0.6751851221794606,
+    "mean_slice_iou": 0.641803998889018,
+    "positive_slice_dice": 0.7755553665383819,
+    "positive_slice_iou": 0.6754119966670536,
+    "negative_slices": 8,
+    "negative_slices_with_false_positives": 3,
+    "false_positive_pixels": 73
+  },
+  "test": {
+    "mean_slice_dice": 0.27705720941737627,
+    "mean_slice_iou": 0.24311527586914508,
+    "positive_slice_dice": 0.5811716282521288,
+    "positive_slice_iou": 0.47934582760743527,
+    "negative_slices": 8,
+    "negative_slices_with_false_positives": 7,
+    "false_positive_pixels": 1125
+  }
+}

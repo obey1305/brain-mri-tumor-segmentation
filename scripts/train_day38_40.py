@@ -29,7 +29,7 @@ def evaluate(model,x,y):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--epochs',type=int,default=40)
+    parser=argparse.ArgumentParser();parser.add_argument('--epochs',type=int,default=200)
     args=parser.parse_args()
     if args.epochs<1:raise ValueError('epochs must be positive')
     torch.set_num_threads(2);torch.manual_seed(38);random.seed(38);np.random.seed(38)
@@ -47,7 +47,7 @@ def main():
     loader=DataLoader(TensorDataset(tx,ty),batch_size=4,shuffle=True,generator=torch.Generator().manual_seed(38))
     model=build_model();optimizer=torch.optim.Adam(model.parameters(),lr=.001)
     criterion=DiceCELoss(sigmoid=True,squared_pred=False)
-    output=ROOT/'results/day38_40';output.mkdir(parents=True,exist_ok=True)
+    output=ROOT/'results/improved';output.mkdir(parents=True,exist_ok=True)
     before_pred,before,_=evaluate(model,vx,vy)
     best=-1.;best_epoch=0;history=[];started=time.perf_counter()
     for epoch in range(1,args.epochs+1):
@@ -58,8 +58,8 @@ def main():
             loss.backward();optimizer.step();loss_sum+=float(loss.detach())*len(x)
         _,scores,_=evaluate(model,vx,vy)
         history.append(dict(epoch=epoch,train_loss=loss_sum/len(tx),**scores))
-        if scores['positive_slice_dice']>best:
-            best=scores['positive_slice_dice'];best_epoch=epoch
+        if scores['mean_slice_dice']>best:
+            best=scores['mean_slice_dice'];best_epoch=epoch
             torch.save(dict(model_state=model.state_dict(),epoch=epoch,seed=38,size=[128,128],threshold=.5,
                             split_sha256=hashlib.sha256(splits_path.read_bytes()).hexdigest()),output/'best_baseline.pt')
         if epoch==1 or epoch%5==0:print(json.dumps(history[-1]),flush=True)
@@ -88,7 +88,7 @@ def main():
         np.save(output/f'prediction_{row+1}.npy',pred[index,0].numpy().astype(np.uint8))
     fig.suptitle('Days 38–40 · Five validation slices: baseline inference\nTCGA-LGG / Mateusz Buda · Binary FLAIR abnormality · 128×128 · threshold 0.5',fontsize=14)
     fig.savefig(output/'five_predictions.png',dpi=130);plt.close(fig)
-    summary=dict(device='cpu',epochs=args.epochs,best_epoch=best_epoch,selection='maximum positive-validation-slice mean Dice',
+    summary=dict(device='cpu',epochs=args.epochs,best_epoch=best_epoch,selection='maximum all-validation-slice mean Dice',
         training_slices=len(tx),training_patients=sorted(train_ids),validation_slices=len(vx),validation_patients=sorted(val_ids),
         test_used=False,threshold=.5,resolution=[128,128],seed=38,loss='MONAI DiceCELoss sigmoid=True',
         before_training=before,after_training=after,elapsed_seconds=round(time.perf_counter()-started,2),
