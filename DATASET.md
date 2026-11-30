@@ -39,3 +39,11 @@ The original 12-pair inspection subset remains available. Added 48 pairs from fo
 Patient-level split (seed 36): training 3 patients / 36 slices (16 positive), validation 1 patient / 12 slices (4 positive), testing 1 patient / 12 slices (4 positive). `splits.json` is the authoritative assignment manifest. Every one of the 60 pairs was checked for finite preprocessing outputs, expected tensor dimensions and binary resized mask values. Negative slices are retained.
 
 The five-patient comparison figure selects one strongly annotated slice per patient solely for inspection. Looking at reference masks during data inspection is not a test performance evaluation. Do not use the test patient to tune preprocessing thresholds, hyperparameters or model selection in later steps.
+
+## Full-cohort reliability workflow
+
+The expanded audit now covers **3,929 pairs from 110 distinct TCGA participants**. Every pair passed preprocessing shape, finite-value and binary-label checks. No identical nonconstant MRI arrays were found across different participants. This is an exact-duplicate check, not a guarantee against all near-duplicates or scanner/site confounding.
+
+A seeded split reserves 20 previously unseen patients for final testing, excluding all five historically examined cases. The remaining 90 patients form three 30-patient validation folds; each development fold trains on 60 patients. The final model trains on all 90 development patients. See `reliability_partition.json`.
+
+Audited archive SHA-256: `cac105de01272f0ca28dc56178f8d164a7df85d118a5b4baca388d6bcb4e854e`. The downloader rejects an archive that differs from this snapshot. Original data remain local under ignored `data/full/`. All full-cohort results are from this same dataset, not a separate institution or prospective clinical cohort.

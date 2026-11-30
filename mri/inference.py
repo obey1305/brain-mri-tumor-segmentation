@@ -9,6 +9,7 @@ def sync_upload(state,key):
     if state.get('upload_key')!=key:
         state['upload_key']=key
         state.pop('prediction',None)
+        state.pop('confirmed_modalities',None)
 
 
 def predict_mask(model,image,threshold=.5):

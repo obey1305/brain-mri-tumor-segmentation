@@ -1,0 +1,145 @@
+{
+  "protocol": "docs/RELIABILITY_PROTOCOL.md",
+  "development_folds": [
+    {
+      "patients": 30,
+      "slices": 1101,
+      "mean_slice_dice": 0.67667712990783,
+      "mean_slice_iou": 0.6366575641673445,
+      "mean_patient_dice": 0.6613221873464628,
+      "patient_bootstrap_95_interval": [
+        0.6002161887277204,
+        0.7204563212996751
+      ],
+      "positive_slice_dice": 0.7275617481452978,
+      "positive_slice_iou": 0.6142930029517899,
+      "negative_slices": 712,
+      "negative_slices_with_false_positives": 250,
+      "negative_slice_false_positive_rate": 0.351123595505618,
+      "false_positive_pixels": 58473,
+      "false_negative_pixels": 33631
+    },
+    {
+      "patients": 30,
+      "slices": 996,
+      "mean_slice_dice": 0.6965101391235953,
+      "mean_slice_iou": 0.6569319506976157,
+      "mean_patient_dice": 0.6825742558272168,
+      "patient_bootstrap_95_interval": [
+        0.633418141756721,
+        0.7294715295706101
+      ],
+      "positive_slice_dice": 0.6870831452129859,
+      "positive_slice_iou": 0.5781884610354292,
+      "negative_slices": 634,
+      "negative_slices_with_false_positives": 189,
+      "negative_slice_false_positive_rate": 0.2981072555205047,
+      "false_positive_pixels": 24733,
+      "false_negative_pixels": 61465
+    },
+    {
+      "patients": 30,
+      "slices": 1143,
+      "mean_slice_dice": 0.6934308546533094,
+      "mean_slice_iou": 0.6542006894705997,
+      "mean_patient_dice": 0.6930723748398224,
+      "patient_bootstrap_95_interval": [
+        0.6244847263134508,
+        0.7585660966691823
+      ],
+      "positive_slice_dice": 0.7395251054628028,
+      "positive_slice_iou": 0.6265778036899132,
+      "negative_slices": 746,
+      "negative_slices_with_false_positives": 247,
+      "negative_slice_false_positive_rate": 0.33109919571045576,
+      "false_positive_pixels": 81061,
+      "false_negative_pixels": 36542
+    }
+  ],
+  "development_oof": {
+    "patients": 90,
+    "slices": 3240,
+    "mean_slice_dice": 0.6886842856371465,
+    "mean_slice_iou": 0.6490788855271503,
+    "mean_patient_dice": 0.6789896060045005,
+    "patient_bootstrap_95_interval": [
+      0.6445626819372959,
+      0.7120697306193848
+    ],
+    "positive_slice_dice": 0.718934743435849,
+    "positive_slice_iou": 0.6071564365051979,
+    "negative_slices": 2092,
+    "negative_slices_with_false_positives": 686,
+    "negative_slice_false_positive_rate": 0.3279158699808795,
+    "false_positive_pixels": 164267,
+    "false_negative_pixels": 131638
+  },
+  "test": {
+    "patients": 20,
+    "slices": 689,
+    "mean_slice_dice": 0.6013981700452948,
+    "mean_slice_iou": 0.5703691861964263,
+    "mean_patient_dice": 0.5966587114095083,
+    "patient_bootstrap_95_interval": [
+      0.5266732832839301,
+      0.6579804733565632
+    ],
+    "positive_slice_dice": 0.6771703962720362,
+    "positive_slice_iou": 0.5821527523970565,
+    "negative_slices": 464,
+    "negative_slices_with_false_positives": 202,
+    "negative_slice_false_positive_rate": 0.4353448275862069,
+    "false_positive_pixels": 32989,
+    "false_negative_pixels": 26085
+  },
+  "config": {
+    "epochs": 10,
+    "threshold": 0.5,
+    "selected_using": "development folds only",
+    "fold_best_epochs": [
+      6,
+      10,
+      9
+    ]
+  },
+  "limitations": "Same-source cohort validation, not external clinical validation. Development folds select epochs; test used once after freezing config. No reliability guarantee.",
+  "historical_baseline_same_new_test": {
+    "patients": 20,
+    "slices": 689,
+    "mean_slice_dice": 0.5499758107493627,
+    "mean_slice_iou": 0.5239341350778504,
+    "mean_patient_dice": 0.5652804920458503,
+    "patient_bootstrap_95_interval": [
+      0.4941787365782616,
+      0.6325943960694856
+    ],
+    "positive_slice_dice": 0.3108148160280483,
+    "positive_slice_iou": 0.23106941808283984,
+    "negative_slices": 464,
+    "negative_slices_with_false_positives": 155,
+    "negative_slice_false_positive_rate": 0.33405172413793105,
+    "false_positive_pixels": 8474,
+    "false_negative_pixels": 74496
+  },
+  "test_blank_input_slices": 0,
+  "all_background_control": {
+    "patients": 20,
+    "slices": 689,
+    "mean_slice_dice": 0.6734397677793904,
+    "mean_slice_iou": 0.6734397677793904,
+    "mean_patient_dice": 0.653028089383067,
+    "patient_bootstrap_95_interval": [
+      0.6075998590045495,
+      0.6999494709554703
+    ],
+    "positive_slice_dice": 0.0,
+    "positive_slice_iou": 0.0,
+    "negative_slices": 464,
+    "negative_slices_with_false_positives": 0,
+    "negative_slice_false_positive_rate": 0.0,
+    "false_positive_pixels": 0,
+    "false_negative_pixels": 103430
+  },
+  "historical_comparison_note": "Both models frozen before comparison. Historical 200-epoch model used only three patients; candidate uses 90. No same-patient accuracy comparison to earlier single-patient results is claimed.",
+  "test_nonblank_slice_dice": 0.6013981700452948
+}
